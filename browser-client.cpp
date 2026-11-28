@@ -63,6 +63,11 @@ CefRefPtr<CefPermissionHandler> BrowserClient::GetPermissionHandler()
 }
 #endif
 
+CefRefPtr<CefDownloadHandler> BrowserClient::GetDownloadHandler()
+{
+	return this;
+}
+
 CefRefPtr<CefLifeSpanHandler> BrowserClient::GetLifeSpanHandler()
 {
 	return this;
@@ -636,6 +641,12 @@ bool BrowserClient::GetAudioParameters(CefRefPtr<CefBrowser> browser, CefAudioPa
 	params.sample_rate = (int)audio_output_get_sample_rate(obs_get_audio());
 	params.frames_per_buffer = kFramesPerBuffer;
 	return true;
+}
+
+/* CefDownloadHandler */
+bool BrowserClient::CanDownload(CefRefPtr<CefBrowser>, const CefString &, const CefString &)
+{
+	return false;
 }
 
 void BrowserClient::OnLoadStart(CefRefPtr<CefBrowser> browser, CefRefPtr<CefFrame> frame, TransitionType)

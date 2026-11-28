@@ -27,6 +27,11 @@ CefRefPtr<CefRequestHandler> BrowserDummyClient::GetRequestHandler()
 	return this;
 }
 
+CefRefPtr<CefDownloadHandler> BrowserDummyClient::GetDownloadHandler()
+{
+	return this;
+}
+
 CefRefPtr<CefLifeSpanHandler> BrowserDummyClient::GetLifeSpanHandler()
 {
 	return this;
@@ -53,6 +58,12 @@ bool BrowserDummyClient::IsChromePageActionIconVisible(cef_chrome_page_action_ic
 }
 
 bool BrowserDummyClient::IsChromeAppMenuItemEnabled(CefRefPtr<CefBrowser>, int)
+{
+	return false;
+}
+
+/* CefDownloadHandler */
+bool BrowserDummyClient::CanDownload(CefRefPtr<CefBrowser>, const CefString &, const CefString &)
 {
 	return false;
 }

@@ -80,6 +80,11 @@ CefRefPtr<CefJSDialogHandler> QCefBrowserClient::GetJSDialogHandler()
 	return this;
 }
 
+CefRefPtr<CefDownloadHandler> QCefBrowserClient::GetDownloadHandler()
+{
+	return this;
+}
+
 /* CefCommandHandler */
 #if CHROME_VERSION_BUILD >= 6533
 bool QCefBrowserClient::OnChromeCommand(CefRefPtr<CefBrowser>, int, cef_window_open_disposition_t)
@@ -519,6 +524,12 @@ bool QCefBrowserClient::OnJSDialog(CefRefPtr<CefBrowser>, const CefString &,
 	};
 	QMetaObject::invokeMethod(QCoreApplication::instance()->thread(), msgbox);
 	return true;
+}
+
+/* CefDownloadHandler */
+bool QCefBrowserClient::CanDownload(CefRefPtr<CefBrowser>, const CefString &, const CefString &)
+{
+	return false;
 }
 
 bool QCefBrowserClient::OnPreKeyEvent(CefRefPtr<CefBrowser> browser, const CefKeyEvent &event, CefEventHandle, bool *)

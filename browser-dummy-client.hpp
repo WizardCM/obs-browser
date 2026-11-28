@@ -22,9 +22,11 @@
 class BrowserDummyClient : public CefClient,
 			   public CefCommandHandler,
 			   public CefRequestHandler,
+			   public CefDownloadHandler,
 			   public CefLifeSpanHandler {
 public:
 	virtual CefRefPtr<CefCommandHandler> GetCommandHandler() override;
+	virtual CefRefPtr<CefDownloadHandler> GetDownloadHandler() override;
 	virtual CefRefPtr<CefRequestHandler> GetRequestHandler() override;
 	virtual CefRefPtr<CefLifeSpanHandler> GetLifeSpanHandler() override;
 
@@ -37,6 +39,10 @@ public:
 	virtual bool IsChromePageActionIconVisible(cef_chrome_page_action_icon_type_t icon_type) override;
 
 	virtual bool IsChromeAppMenuItemEnabled(CefRefPtr<CefBrowser> browser, int command_id) override;
+
+	/* CefDownloadHandler */
+	virtual bool CanDownload(CefRefPtr<CefBrowser> browser, const CefString &url,
+				 const CefString &request_method) override;
 
 	/* CefLifeSpanHandler */
 	virtual bool OnBeforePopup(CefRefPtr<CefBrowser> browser, CefRefPtr<CefFrame> frame,

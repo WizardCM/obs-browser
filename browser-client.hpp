@@ -30,6 +30,7 @@ class BrowserClient : public CefClient,
 #if CHROME_VERSION_BUILD >= 6533
 		      public CefPermissionHandler,
 #endif
+		      public CefDownloadHandler,
 		      public CefLifeSpanHandler,
 		      public CefRequestHandler,
 		      public CefResourceRequestHandler,
@@ -72,6 +73,7 @@ public:
 #if CHROME_VERSION_BUILD >= 6533
 	virtual CefRefPtr<CefPermissionHandler> GetPermissionHandler() override;
 #endif
+	virtual CefRefPtr<CefDownloadHandler> GetDownloadHandler() override;
 	virtual CefRefPtr<CefLifeSpanHandler> GetLifeSpanHandler() override;
 	virtual CefRefPtr<CefRequestHandler> GetRequestHandler() override;
 	virtual CefRefPtr<CefContextMenuHandler> GetContextMenuHandler() override;
@@ -92,6 +94,10 @@ public:
 					    const CefString &requesting_origin, uint32_t requested_permissions,
 					    CefRefPtr<CefPermissionPromptCallback> callback) override;
 #endif
+
+	/* CefDownloadHandler */
+	virtual bool CanDownload(CefRefPtr<CefBrowser> browser, const CefString &url,
+				 const CefString &request_method) override;
 
 	/* CefLifeSpanHandler */
 	virtual bool OnBeforePopup(CefRefPtr<CefBrowser> browser, CefRefPtr<CefFrame> frame,

@@ -17,6 +17,7 @@ class QCefBrowserClient : public CefClient,
 			  public CefLoadHandler,
 			  public CefKeyboardHandler,
 			  public CefFocusHandler,
+			  public CefDownloadHandler,
 			  public CefJSDialogHandler {
 
 public:
@@ -40,6 +41,7 @@ public:
 	virtual CefRefPtr<CefFocusHandler> GetFocusHandler() override;
 	virtual CefRefPtr<CefContextMenuHandler> GetContextMenuHandler() override;
 	virtual CefRefPtr<CefJSDialogHandler> GetJSDialogHandler() override;
+	virtual CefRefPtr<CefDownloadHandler> GetDownloadHandler() override;
 
 	/* CefCommandHandler */
 #if CHROME_VERSION_BUILD >= 6533
@@ -118,6 +120,10 @@ public:
 				CefJSDialogHandler::JSDialogType dialog_type, const CefString &message_text,
 				const CefString &default_prompt_text, CefRefPtr<CefJSDialogCallback> callback,
 				bool &suppress_message) override;
+
+	/* CefDownloadHandler */
+	virtual bool CanDownload(CefRefPtr<CefBrowser> browser, const CefString &url,
+				 const CefString &request_method) override;
 
 	QCefWidgetInternal *widget = nullptr;
 	std::string script;
