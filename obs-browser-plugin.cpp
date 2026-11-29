@@ -54,6 +54,7 @@
 #include <QApplication>
 #include <QThread>
 #endif
+#include <QAction>
 
 #if !defined(_WIN32) && !defined(__APPLE__)
 #include "drm-format.hpp"
@@ -78,6 +79,24 @@ static int adapterCount = 0;
 static std::wstring deviceId;
 
 bool hwaccel = false;
+
+class LaunchTaskManagerDelegate : public CefWindowDelegate {
+public:
+	explicit LaunchTaskManagerDelegate(CefRefPtr<CefBrowserView> view) : view_(view) {}
+
+	void OnWindowCreated(CefRefPtr<CefWindow> window) override
+	{
+		window->AddChildView(view_);
+		view_->GetBrowser()->GetHost()->ExecuteChromeCommand(IDC_TASK_MANAGER, CEF_WOD_CURRENT_TAB);
+		window->Close();
+	}
+
+	bool CanClose(CefRefPtr<CefWindow>) override { return true; }
+
+private:
+	CefRefPtr<CefBrowserView> view_;
+	IMPLEMENT_REFCOUNTING(LaunchTaskManagerDelegate);
+};
 
 namespace {
 // Naive conversions between char* (Ex. from libobs) and filesystem::path using the platform codepage.
@@ -855,6 +874,31 @@ static void MigrateToChromeRuntime()
 }
 #endif
 
+void addTaskManager(void)
+{
+	QAction *action = (QAction *)obs_frontend_add_tools_menu_qaction(obs_module_text("TaskManager"));
+
+	auto cb = []() {
+		QueueCEFTask([]() {
+			// Non-Views variant; causes default Chrome window to flash
+			// CefWindowInfo windowInfo;
+			// CefBrowserSettings settings;
+			// CefRefPtr<CefBrowser> b = CefBrowserHost::CreateBrowserSync(windowInfo, nullptr, "about:blank", settings,
+			// 							    CefRefPtr<CefDictionaryValue>(),
+			// 							    nullptr);
+			// b->GetHost()->ExecuteChromeCommand(IDC_TASK_MANAGER, CEF_WOD_NEW_POPUP);
+			// Views variant; requires a window delegate, allows us to open the parent window silently
+			CefBrowserSettings settings;
+			CefRefPtr<CefBrowserView> view = CefBrowserView::CreateBrowserView(
+				nullptr, "about:blank", settings, nullptr, nullptr, nullptr);
+
+			CefWindow::CreateTopLevelWindow(new LaunchTaskManagerDelegate(view));
+		});
+	};
+
+	QObject::connect(action, &QAction::triggered, action, cb);
+}
+
 bool obs_module_load(void)
 {
 #if CHROME_VERSION_BUILD > 6533
@@ -887,6 +931,7 @@ bool obs_module_load(void)
 	     cef_version_info(5), cef_version_info(6), cef_version_info(7), CEF_VERSION);
 
 	RegisterBrowserSource();
+	addTaskManager();
 	obs_frontend_add_event_callback(handle_obs_frontend_event, nullptr);
 
 #ifdef ENABLE_BROWSER_SHARED_TEXTURE

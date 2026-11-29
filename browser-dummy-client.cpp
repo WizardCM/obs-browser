@@ -32,9 +32,10 @@ CefRefPtr<CefLifeSpanHandler> BrowserDummyClient::GetLifeSpanHandler()
 	return this;
 }
 
-bool BrowserDummyClient::OnChromeCommand(CefRefPtr<CefBrowser>, int, cef_window_open_disposition_t)
+bool BrowserDummyClient::OnChromeCommand(CefRefPtr<CefBrowser>, int command_id, cef_window_open_disposition_t)
 {
-	return true;
+	// Required for LaunchTaskManagerDelegate
+	return command_id != IDC_TASK_MANAGER;
 }
 
 bool BrowserDummyClient::IsChromeAppMenuItemVisible(CefRefPtr<CefBrowser>, int)
